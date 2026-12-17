@@ -15,8 +15,8 @@ const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600
 export const metadata: Metadata = {
   metadataBase: new URL(TRUST.url),
   title: { default: "Shri Bankey Bihari Trust | Divine Devotion. Timeless Service.", template: "%s | Shri Bankey Bihari Trust" },
-  description: "Shri Bankey Bihari Trust, Vrindavan ki seva parampara: annadan, shiksha, chikitsa aur samajik kalyan.",
-  keywords: ["Shri Bankey Bihari Trust", "Vrindavan trust", "annadan seva", "donation in vrindavan", "food donation in vrindavan", "charity in vrindavan"],
+  description: "Shri Bankey Bihari Trust, Faridabad ki seva parampara: annadan, shiksha, chikitsa aur samajik kalyan.",
+  keywords: ["Shri Bankey Bihari Trust", "Faridabad trust", "annadan seva", "donation in Faridabad", "food donation in Faridabad", "charity in Faridabad"],
   openGraph: {
     title: "Shri Bankey Bihari Trust",
     description: "Divine Devotion. Timeless Service.",

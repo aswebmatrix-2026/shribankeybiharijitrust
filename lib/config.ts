@@ -4,8 +4,8 @@ export const TRUST = {
   url: "https://www.shribankeybiharijitrust.com/", // TODO: apna domain
   email: "info@shribankeybiharijitrust.com",
   phone: "+91 00000 00000",
-  city: "Vrindavan",
-  region: "Uttar Pradesh",
+  city: "Faridabad",
+  region: "Haryana",
   regionCode: "IN-UP",
   upiId: "yourtrust@upi",
   payeeName: "Shri Bankey Bihari Trust",
@@ -20,7 +20,7 @@ export const TRUST = {
 export const DONATION_AMOUNTS = [101,201,501, 1001, 2100] as const;
 
 export const EVENTS = [
-  { title: "Janmashtami Utsav", image: "/images/Golden Temple Kirtan at Dusk.png", date: "Bhadrapada (Aug–Sep)", place: "Vrindavan", desc: "Jhanki, bhajan sandhya aur prasad vitran.", gradient: "linear-gradient(135deg,#B94C13,#581D17)" },
+  { title: "Janmashtami Utsav", image: "/images/Golden Temple Kirtan at Dusk.png", date: "Bhadrapada (Aug–Sep)", place: "Faridabad", desc: "Jhanki, bhajan sandhya aur prasad vitran.", gradient: "linear-gradient(135deg,#B94C13,#581D17)" },
   { title: "Nitya Annadan", image: "/images/event-annadan.jpg", date: "Daily", place: "Seva Kendra", desc: "Har din garam bhojan ki seva.", gradient: "linear-gradient(135deg,#A77B28,#211713)" },
   { title: "Shiksha Shivir", image: "/images/event-shiksha.jpg", date: "Every Sunday", place: "Community Hall", desc: "Bachchon ke liye muft padhai aur sanskar.", gradient: "linear-gradient(135deg,#E87516,#B94C13)" },
 ];

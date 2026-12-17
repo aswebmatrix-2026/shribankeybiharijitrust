@@ -7,7 +7,7 @@ npm run dev
 ```
 - http://localhost:3000 : 3D hero, GSAP storytelling, donation, gallery, events
 - http://localhost:3000/blog : blog listing
-- http://localhost:3000/blog/vrindavan-annadan-seva : SEO, JSON-LD, AEO, FAQ
+- http://localhost:3000/blog/Faridabad-annadan-seva : SEO, JSON-LD, AEO, FAQ
 - http://localhost:3000/admin/blog/new : SEO / GEO / AEO / OG admin form
 
 ## Before going live

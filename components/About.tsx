@@ -34,7 +34,7 @@ export default function About() {
           <span className="eyebrow">About The Trust</span>
           <h2 className="section-title gold-text">Faith in Every Heart.<br />Service in Every Action.</h2>
           <p className="lead">
-            Shri Bankey Bihari Trust Vrindavan ki pavan bhoomi se prerit hokar seva ka sandesh failata hai.
+            Shri Bankey Bihari Trust Faridabad ki pavan bhoomi se prerit hokar seva ka sandesh failata hai.
             Hamara uddeshya hai bhakti ko karm mein utarna, aur har zarooratmand tak karuna pahunchana.
           </p>
           <p className="lead" style={{ marginTop: 16 }}>
