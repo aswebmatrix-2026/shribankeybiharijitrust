@@ -5,11 +5,14 @@ import Logo from "./Logo";
 import { TRUST } from "@/lib/config";
 
 const links = [
-  { href: "/#mission", label: "Mission" },
-  { href: "/#seva", label: "Seva" },
-  { href: "/#gallery", label: "Gallery" },
-  { href: "/#events", label: "Events" },
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/mission", label: "Mission" },
+  { href: "/seva", label: "Seva" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/events", label: "Events" },
   { href: "/blog", label: "Blog" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function Navbar() {
@@ -32,7 +35,7 @@ export default function Navbar() {
           {links.map((l) => (
             <Link key={l.href} href={l.href}>{l.label}</Link>
           ))}
-          <Link href="/#donate" className="btn btn-gold" style={{ padding: "8px 20px" }}>Donate</Link>
+          <Link href="/donate" className="btn btn-gold" style={{ padding: "8px 20px" }}>Donate</Link>
         </nav>
 
         <button
@@ -51,7 +54,7 @@ export default function Navbar() {
         {links.map((l) => (
           <Link key={l.href} href={l.href} onClick={close}>{l.label}</Link>
         ))}
-        <Link href="/#donate" className="btn btn-gold" onClick={close}>Donate</Link>
+        <Link href="/donate" className="btn btn-gold" onClick={close}>Donate</Link>
       </div>
     </>
   );

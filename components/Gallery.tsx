@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { GALLERY } from "@/lib/config";
+import { bg } from "@/lib/bg";
 
 export default function Gallery() {
   const root = useRef<HTMLDivElement>(null);
@@ -32,14 +33,14 @@ export default function Gallery() {
       <div className="gallery">
         {GALLERY.map((g, i) => (
           <figure key={i} className={`g-item ${g.size}`} onClick={() => setOpen(i)}>
-            <div className="bg" style={{ background: g.gradient, position: "absolute", inset: 0 }} />
+            <div className="bg" role="img" aria-label={g.alt} style={{ background: bg(g.src, g.gradient, "center 20%"), position: "absolute", inset: 0 }} />
           </figure>
         ))}
       </div>
 
       {open !== null && (
         <div className="lightbox" onClick={() => setOpen(null)}>
-          <div className="bg" style={{ background: GALLERY[open].gradient }} />
+          <div className="bg" style={{ background: bg(GALLERY[open].src, GALLERY[open].gradient) }} />
         </div>
       )}
     </section>

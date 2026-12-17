@@ -5,13 +5,11 @@ import { TRUST } from "@/lib/config";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  return getPosts().map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
   if (!post) return {};
   const url = `${TRUST.url}/blog/${post.slug}`;
 
@@ -40,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
   if (!post) notFound();
 
   const articleLd = {
@@ -67,10 +65,10 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <article className="article">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
 
-      <div className="meta">{post.geo.city}, {post.geo.region}</div>
+      <div className="meta">{post.category ? `${post.category}, ` : ""}{post.geo.city}, {post.geo.region}</div>
       <h1>{post.title}</h1>
 
       <aside className="quick-answer" aria-label="Quick answer">
@@ -78,9 +76,9 @@ export default async function PostPage({ params }: Props) {
         <p style={{ marginTop: 8, marginBottom: 0 }}>{post.aeoAnswer}</p>
       </aside>
 
-      {post.body.split(/\n\s*\n/).map((para, i) => (
-        <p key={i}>{para}</p>
-      ))}
+      {post.cover && <img src={post.cover} alt={post.title} style={{ width: "100%", borderRadius: 14, marginBottom: 24 }} />}
+      <div className="post-body" dangerouslySetInnerHTML={{ __html: post.body }} />
+      {!!post.tags?.length && <p className="meta">{post.tags.map((t) => `#${t}`).join(" ")}</p>}
 
       {post.faqs.length > 0 && (
         <section className="faq" style={{ marginTop: 60 }}>

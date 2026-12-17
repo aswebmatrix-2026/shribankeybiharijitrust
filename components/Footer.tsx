@@ -14,14 +14,18 @@ export default function Footer() {
         </div>
         <div>
           <h4>Navigation</h4>
-          <Link href="/#mission">Mission</Link>
-          <Link href="/#seva">Seva</Link>
+          <Link href="/mission">Mission</Link>
+          <Link href="/seva">Seva</Link>
           <Link href="/blog">Blog</Link>
+          <Link href="/about">About</Link>
+          <Link href="/gallery">Gallery</Link>
+          <Link href="/volunteer">Volunteer</Link>
+          <Link href="/contact">Contact</Link>
         </div>
         <div>
           <h4>Donate</h4>
-          <Link href="/#donate">UPI / Bank Transfer</Link>
-          <Link href="/#events">Events</Link>
+          <Link href="/donate">UPI / Bank Transfer</Link>
+          <Link href="/events">Events</Link>
         </div>
         <div>
           <h4>Contact</h4>

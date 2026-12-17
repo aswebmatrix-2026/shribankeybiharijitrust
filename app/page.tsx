@@ -7,6 +7,8 @@ import Gallery from "@/components/Gallery";
 import Events from "@/components/Events";
 import FinalCTA from "@/components/FinalCTA";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
     <main>

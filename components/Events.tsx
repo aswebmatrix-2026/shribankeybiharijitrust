@@ -1,4 +1,5 @@
 import { EVENTS } from "@/lib/config";
+import { bg } from "@/lib/bg";
 
 export default function Events() {
   return (
@@ -7,7 +8,7 @@ export default function Events() {
       <h2 className="section-title gold-text">Utsav Aur Samaroh</h2>
       <div className="events-grid">
         {EVENTS.map((e) => (
-          <article key={e.title} className="event-card gold-border" style={{ background: e.gradient }}>
+          <article key={e.title} className="event-card gold-border" style={{ background: bg(e.image, `${e.gradient}`) }}>
             <div className="date">{e.date} · {e.place}</div>
             <h3>{e.title}</h3>
             <p>{e.desc}</p>

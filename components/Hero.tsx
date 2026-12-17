@@ -1,9 +1,6 @@
 "use client";
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-
-const Hero3D = dynamic(() => import("./Hero3D"), { ssr: false });
 
 function SplitChars({ text }: { text: string }) {
   return (
@@ -19,17 +16,8 @@ function SplitChars({ text }: { text: string }) {
 
 export default function Hero() {
   const section = useRef<HTMLElement>(null);
-  const progressRef = useRef(0);
-  const [mobile, setMobile] = useState(false);
 
   useEffect(() => {
-    setMobile(window.innerWidth < 768);
-
-    const onScroll = () => {
-      progressRef.current = Math.min(1, window.scrollY / window.innerHeight);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
       tl.from(".hero-om", { opacity: 0, letterSpacing: "0.8em", duration: 1.6 })
@@ -40,7 +28,6 @@ export default function Hero() {
     }, section);
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
       ctx.revert();
     };
   }, []);
@@ -53,21 +40,20 @@ export default function Hero() {
 
   return (
     <section ref={section} className="hero" onMouseMove={handleMove}>
-      <div className="hero-canvas">
-        <Hero3D progressRef={progressRef} mobile={mobile} />
-      </div>
+      <div className="hero-image" />
+      <div className="hero-shade" />
       <div className="hero-glow" />
       <div className="hero-content">
-        <p className="hero-om">॥ राधे राधे ॥</p>
+        <p className="hero-om" style={{marginTop: "calc(20vh - 50px)"}}>॥ राधे राधे ॥</p>
         <h1 className="hero-hi hindi-title hero-title-hi">
           <span className="hero-word" style={{ display: "inline-block" }}>राधे</span>{" "}
           <span className="hero-word" style={{ display: "inline-block" }}>राधे</span>
         </h1>
-        <h2 className="hero-title gold-text">
+        {/* <h3 className="hero-title gold-text">
           <SplitChars text="DIVINE DEVOTION." />
           <br />
           <SplitChars text="TIMELESS SERVICE." />
-        </h2>
+        </h3> */}
         <p className="hero-sub">Serving humanity through devotion, compassion and selfless service.</p>
         <div className="hero-cta">
           <a href="#mission" className="btn btn-gold">Discover Our Mission</a>

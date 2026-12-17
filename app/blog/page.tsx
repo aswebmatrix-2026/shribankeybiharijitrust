@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getPosts } from "@/lib/blog";
+import { bg } from "@/lib/bg";
 
 export const metadata: Metadata = {
   title: "Blog | Seva, Bhakti aur Samachar",
@@ -8,8 +9,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export default function BlogIndex() {
-  const posts = getPosts();
+export const dynamic = "force-dynamic";
+
+export default async function BlogIndex() {
+  const posts = await getPosts();
   return (
     <main className="page-hero">
       <span className="eyebrow">Blog</span>
@@ -17,7 +20,7 @@ export default function BlogIndex() {
       <div className="blog-grid" style={{ marginTop: 50 }}>
         {posts.map((p) => (
           <Link key={p.slug} href={`/blog/${p.slug}`} className="post-card">
-            <div className="cover" style={{ background: p.coverGradient }} />
+            <div className="cover" style={{ background: p.cover ? `center / cover url("${p.cover}")` : bg(`/images/blog-${p.slug}.jpg`, p.coverGradient) }} />
             <div className="body">
               <div className="meta">
                 {p.geo.city} · {new Date(p.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}

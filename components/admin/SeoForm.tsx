@@ -1,165 +1,188 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TRUST } from "@/lib/config";
+import type { Faq, Post } from "@/lib/blog";
 
-type FormState = {
-  title: string;
-  slug: string;
-  excerpt: string;
-  body: string;
-  faqs: { question: string; answer: string }[];
-  metaTitle: string;
-  metaDescription: string;
-  metaKeywords: string;
-  canonical: string;
-  city: string;
-  region: string;
-  aeoAnswer: string;
-  ogTitle: string;
-  ogDescription: string;
-  ogImage: string;
-};
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9\u0900-\u097F]+/g, "-").replace(/^-|-$/g, "");
+const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+const TABS = ["Content", "SEO", "GEO/AEO", "FAQs", "Open Graph"];
 
-const initial: FormState = {
-  title: "", slug: "", excerpt: "", body: "", faqs: [{ question: "", answer: "" }],
-  metaTitle: "", metaDescription: "", metaKeywords: "", canonical: "",
-  city: TRUST.city, region: TRUST.region, aeoAnswer: "",
-  ogTitle: "", ogDescription: "", ogImage: "",
-};
-
-function Counter({ value, min, max }: { value: number; min: number; max: number }) {
-  const cls = value === 0 ? "" : value > max ? "bad" : value >= min ? "ok" : "warn";
-  return <div className={`counter ${cls}`}>{value}/{max} chars (ideal: {min}–{max})</div>;
+// "Q: … A: …", numbered ya blank line se alag Q&A
+function parseFaqs(text: string): Faq[] {
+  const t = text.replace(/\r/g, "").trim();
+  const blocks = /^\s*Q\s*[:.]/im.test(t) ? t.split(/^\s*(?=Q\s*[:.])/im)
+    : /^\s*\d+[.)]\s/m.test(t) ? t.split(/^\s*(?=\d+[.)]\s)/m) : t.split(/\n\s*\n/);
+  return blocks.map((b) => {
+    const clean = b.trim().replace(/^(Q\s*[:.]|\d+[.)])\s*/i, "");
+    const m = clean.match(/^([\s\S]*?)(?:\n|\s(?=A\s*:))([\s\S]*)$/);
+    return { question: m?.[1].trim() ?? "", answer: m?.[2].trim().replace(/^A\s*[:.]\s*/i, "") ?? "" };
+  }).filter((f) => f.question && f.answer);
 }
 
-export default function SeoForm() {
-  const [f, setF] = useState<FormState>(initial);
+async function upload(file: File): Promise<string> {
+  const s = await (await fetch("/api/admin/sign", { method: "POST" })).json();
+  if (s.error) throw new Error(s.error);
+  const form = new FormData();
+  Object.entries<string>(s.fields).forEach(([k, v]) => form.append(k, v));
+  form.append("file", file);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${s.cloud}/image/upload`, { method: "POST", body: form });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error?.message || "Upload failed");
+  return json.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
+}
+
+function ImageDrop({ label, value, onChange, onError }: { label: string; value: string; onChange: (v: string) => void; onError: (m: string) => void }) {
+  const take = async (file?: File) => {
+    if (!file) return;
+    onError("Image upload ho rahi hai…");
+    try { onChange(await upload(file)); onError("Image upload ho gayi"); } catch (e) { onError((e as Error).message); }
+  };
+  return (
+    <div className="field">
+      <label>{label}</label>
+      <label className="drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
+        {value ? <img src={value} alt="" /> : "☁️ Click or drag & drop image here (1200×630px)"}
+        <input type="file" accept="image/*" hidden onChange={(e) => take(e.target.files?.[0])} />
+      </label>
+      {value && <button type="button" className="btn" onClick={() => onChange("")}>Remove image</button>}
+    </div>
+  );
+}
+
+export default function SeoForm({ initial }: { initial?: Post }) {
+  const [tab, setTab] = useState(TABS[0]);
   const [status, setStatus] = useState("");
+  const [paste, setPaste] = useState("");
+  const [faqs, setFaqs] = useState<Faq[]>(initial?.faqs ?? []);
+  const [oldSlug, setOldSlug] = useState(initial?.slug);
+  const [f, setF] = useState({
+    title: initial?.title ?? "", slug: initial?.slug ?? "", category: initial?.category ?? "", excerpt: initial?.excerpt ?? "",
+    author: initial?.author ?? "Trust Team", tags: initial?.tags?.join(", ") ?? "", cover: initial?.cover ?? "",
+    metaTitle: initial?.seo.metaTitle ?? "", metaDescription: initial?.seo.metaDescription ?? "",
+    keywords: initial?.seo.metaKeywords.join(", ") ?? "", canonical: initial?.seo.canonical ?? "",
+    city: initial?.geo.city ?? TRUST.city, region: initial?.geo.region ?? TRUST.region, aeo: initial?.aeoAnswer ?? "",
+    ogTitle: initial?.og.title ?? "", ogDescription: initial?.og.description ?? "", ogImage: initial?.og.image ?? "",
+  });
+  type K = keyof typeof f;
+  const set = (k: K, v: string) => setF((s) => ({ ...s, [k]: v }));
+  const ed = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (ed.current) ed.current.innerHTML = initial?.body ?? ""; }, [initial]);
 
-  const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
-
-  const slugify = (s: string) =>
-    s.toLowerCase().replace(/[^a-z0-9\u0900-\u097F]+/g, "-").replace(/(^-|-$)/g, "");
-
-  const aeoSentences = f.aeoAnswer.split(/[.!?।]+/).map((s) => s.trim()).filter(Boolean).length;
-
-  const setFaq = (i: number, key: "question" | "answer", v: string) => {
-    const faqs = [...f.faqs];
-    faqs[i] = { ...faqs[i], [key]: v };
-    set("faqs", faqs);
-  };
-
-  const onSave = async () => {
-    setStatus("Saving...");
-    const payload = {
-      ...f,
-      metaKeywords: f.metaKeywords.split(",").map((k) => k.trim()).filter(Boolean),
-      faqs: f.faqs.filter((q) => q.question && q.answer),
-    };
-    const res = await fetch("/api/blog", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+  const cmd = (c: string, v?: string) => { ed.current?.focus(); document.execCommand(c, false, v); };
+  const html = (v: string) => cmd("insertHTML", v);
+  const toc = () => {
+    const items = Array.from(ed.current!.querySelectorAll("h2,h3")).map((h, i) => {
+      h.id = `s${i + 1}`;
+      const a = document.createElement("a");
+      a.href = `#s${i + 1}`; a.textContent = h.textContent;
+      return `<li>${a.outerHTML}</li>`;
     });
-    const json = await res.json();
-    setStatus(res.ok ? `Saved: /blog/${json.slug}` : `Error: ${json.error}`);
+    if (items.length) html(`<ul>${items.join("")}</ul>`); else setStatus("TOC ke liye pehle H2/H3 headings daalein");
   };
+  const tools: [string, () => void][] = [
+    ["B", () => cmd("bold")], ["I", () => cmd("italic")], ["U", () => cmd("underline")], ["S", () => cmd("strikeThrough")],
+    ...["H1", "H2", "H3", "P"].map((t): [string, () => void] => [t, () => cmd("formatBlock", t)]),
+    ["UL", () => cmd("insertUnorderedList")], ["OL", () => cmd("insertOrderedList")], ["</>", () => cmd("formatBlock", "PRE")],
+    ["🔗", () => { const u = prompt("Link URL"); if (u) cmd("createLink", u); }],
+    ["🖼", () => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
+      i.onchange = async () => { try { const u = await upload(i.files![0]); html(`<img src="${u}" alt="">`); } catch (e) { setStatus((e as Error).message); } };
+      i.click(); }],
+    ["—", () => cmd("insertHorizontalRule")],
+    ["▦ Table", () => html("<table><tr><th>Heading</th><th>Heading</th></tr><tr><td>Text</td><td>Text</td></tr></table><p><br></p>")],
+    ["❝", () => cmd("formatBlock", "BLOCKQUOTE")], ["Tx", () => cmd("removeFormat")],
+    ["📋 Plain", async () => { try { cmd("insertText", await navigator.clipboard.readText()); } catch { setStatus("Ctrl+Shift+V se plain paste karein"); } }],
+    ["📑 TOC", toc], ["↩", () => cmd("undo")], ["↪", () => cmd("redo")],
+  ];
+
+  const save = async (draft: boolean) => {
+    const body = ed.current!.innerHTML;
+    const title = f.metaTitle || f.title, desc = f.metaDescription || f.excerpt;
+    const post: Post = {
+      slug: f.slug, title: f.title, excerpt: f.excerpt, body, category: f.category, tags: list(f.tags), cover: f.cover, draft,
+      author: f.author, publishedAt: initial?.publishedAt ?? new Date().toISOString().slice(0, 10),
+      coverGradient: "linear-gradient(135deg,#E87516,#581D17)",
+      seo: { metaTitle: title, metaDescription: desc, metaKeywords: list(f.keywords), canonical: f.canonical },
+      geo: { city: f.city, region: f.region, regionCode: TRUST.regionCode },
+      aeoAnswer: f.aeo || f.excerpt, faqs: faqs.filter((q) => q.question && q.answer),
+      og: { title: f.ogTitle || title, description: f.ogDescription || desc, image: f.ogImage || f.cover || "/og-home.jpg" },
+    };
+    setStatus("Saving…");
+    const res = await fetch("/api/admin/posts", { method: "POST", body: JSON.stringify({ post, oldSlug }) });
+    const json = await res.json().catch(() => ({ error: "Server error" }));
+    if (res.ok) setOldSlug(json.slug);
+    setStatus(res.ok ? (draft ? "Draft saved" : `Published: /blog/${json.slug}`) : `Error: ${json.error}`);
+  };
+
+  const field = (label: string, k: K, area = false, max?: number) => (
+    <div className="field">
+      <label>{label}</label>
+      {area ? <textarea value={f[k]} onChange={(e) => set(k, e.target.value)} /> : <input value={f[k]} onChange={(e) => set(k, e.target.value)} />}
+      {max && <small style={{ color: f[k].length > max ? "#ff8a80" : undefined }}>{f[k].length}/{max} chars</small>}
+    </div>
+  );
+  const host = TRUST.url.replace("https://", "");
 
   return (
     <div className="admin">
-      <h1 className="section-title gold-text">New Blog Post</h1>
+      <p><a href="/admin">All posts</a></p>
+      <h1 className="section-title gold-text">{initial ? "Edit Post" : "New Blog Post"}</h1>
+      <div className="row-actions">{TABS.map((t) => <button key={t} type="button" className={`btn ${tab === t ? "btn-gold" : ""}`} onClick={() => setTab(t)}>{t}</button>)}</div>
 
-      <fieldset>
-        <legend>Content</legend>
+      <div hidden={tab !== "Content"}>
+        <div className="field"><label>Post Title *</label><input value={f.title} onChange={(e) => setF((s) => ({ ...s, title: e.target.value, slug: oldSlug ? s.slug : slugify(e.target.value) }))} /></div>
+        <div className="field"><label>Slug (URL)</label><input value={f.slug} onChange={(e) => set("slug", e.target.value.toLowerCase().replace(/\s+/g, "-"))} /><small>URL: /blog/{f.slug || "your-slug"}</small></div>
+        {field("Category", "category")}
+        {field("Excerpt / Short Description", "excerpt", true)}
+        {field("Author", "author")}
+        {field("Tags (comma separated)", "tags")}
+        <ImageDrop label="Cover Image" value={f.cover} onChange={(v) => set("cover", v)} onError={setStatus} />
         <div className="field">
-          <label>Title</label>
-          <input value={f.title} onChange={(e) => { set("title", e.target.value); set("slug", slugify(e.target.value)); }} />
+          <label>Blog Content *</label>
+          <div className="toolbar">{tools.map(([name, run]) => <button key={name} type="button" onMouseDown={(e) => e.preventDefault()} onClick={run}>{name}</button>)}</div>
+          <div ref={ed} className="editor post-body" contentEditable suppressContentEditableWarning />
         </div>
-        <div className="field">
-          <label>Slug</label>
-          <input value={f.slug} onChange={(e) => set("slug", slugify(e.target.value))} />
-          <small>URL: /blog/{f.slug || "your-slug"}</small>
-        </div>
-        <div className="field">
-          <label>Excerpt</label>
-          <textarea value={f.excerpt} onChange={(e) => set("excerpt", e.target.value)} />
-        </div>
-        <div className="field">
-          <label>Body (paragraphs ke beech khaali line chhodein)</label>
-          <textarea style={{ minHeight: 220 }} value={f.body} onChange={(e) => set("body", e.target.value)} />
-        </div>
-      </fieldset>
+      </div>
 
-      <fieldset>
-        <legend>FAQs</legend>
-        {f.faqs.map((q, i) => (
-          <div key={i} style={{ marginBottom: 18 }}>
-            <div className="field"><label>Question {i + 1}</label><input value={q.question} onChange={(e) => setFaq(i, "question", e.target.value)} /></div>
-            <div className="field"><label>Answer</label><textarea value={q.answer} onChange={(e) => setFaq(i, "answer", e.target.value)} /></div>
+      <div hidden={tab !== "SEO"}>
+        {field("Meta Title", "metaTitle", false, 60)}
+        {field("Meta Description", "metaDescription", true, 160)}
+        {field("Meta Keywords (comma separated)", "keywords")}
+        {field("Canonical URL (optional)", "canonical")}
+        <div className="preview"><div className="url">{host}/blog/{f.slug}</div><div className="t">{f.metaTitle || f.title || "Your Post Title"}</div><div className="d">{f.metaDescription || f.excerpt || "Meta description"}</div></div>
+      </div>
+
+      <div hidden={tab !== "GEO/AEO"}>
+        {field("Target City", "city")}
+        {field("Target Region / State", "region")}
+        {field("AEO Direct Answer Summary (2–4 sentences)", "aeo", true)}
+      </div>
+
+      <div hidden={tab !== "FAQs"}>
+        <div className="field"><label>Paste FAQs (Q:/A:, numbered ya blank line se alag)</label><textarea value={paste} onChange={(e) => setPaste(e.target.value)} /></div>
+        <button type="button" className="btn" onClick={() => { const p = parseFaqs(paste); setFaqs([...faqs, ...p]); setStatus(`${p.length} FAQs add hue`); if (p.length) setPaste(""); }}>⚡ Parse & Add FAQs</button>
+        {faqs.map((q, i) => (
+          <div key={i}>
+            {(["question", "answer"] as const).map((k) => <div className="field" key={k}><label>{k === "question" ? `Question ${i + 1}` : "Answer"}</label><textarea value={q[k]} onChange={(e) => setFaqs(faqs.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} /></div>)}
+            <button type="button" className="btn" onClick={() => setFaqs(faqs.filter((_, j) => j !== i))}>Remove FAQ</button>
           </div>
         ))}
-        <button type="button" className="btn btn-ghost" onClick={() => set("faqs", [...f.faqs, { question: "", answer: "" }])}>+ Add FAQ</button>
-      </fieldset>
+        <p><button type="button" className="btn" onClick={() => setFaqs([...faqs, { question: "", answer: "" }])}>+ Add FAQ</button></p>
+      </div>
 
-      <fieldset>
-        <legend>SEO Settings</legend>
-        <div className="field">
-          <label>Meta Title</label>
-          <input value={f.metaTitle} onChange={(e) => set("metaTitle", e.target.value)} />
-          <Counter value={f.metaTitle.length} min={50} max={60} />
-        </div>
-        <div className="field">
-          <label>Meta Description</label>
-          <textarea value={f.metaDescription} onChange={(e) => set("metaDescription", e.target.value)} />
-          <Counter value={f.metaDescription.length} min={140} max={160} />
-        </div>
-        <div className="field">
-          <label>Meta Keywords (comma separated)</label>
-          <input value={f.metaKeywords} onChange={(e) => set("metaKeywords", e.target.value)} />
-        </div>
-        <div className="field">
-          <label>Canonical URL (optional)</label>
-          <input value={f.canonical} onChange={(e) => set("canonical", e.target.value)} placeholder={`${TRUST.url}/blog/${f.slug}`} />
-        </div>
-
-        <div className="preview">
-          <div className="url">{TRUST.url.replace("https://", "")}/blog/{f.slug || "slug"}</div>
-          <div className="t">{f.metaTitle || "Your meta title will appear here"}</div>
-          <div className="d">{f.metaDescription || "Your meta description will appear here..."}</div>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>GEO & AEO Settings</legend>
-        <div className="row2">
-          <div className="field"><label>Target City</label><input value={f.city} onChange={(e) => set("city", e.target.value)} /></div>
-          <div className="field"><label>Target Region / State</label><input value={f.region} onChange={(e) => set("region", e.target.value)} /></div>
-        </div>
-        <div className="field">
-          <label>AEO Direct Answer Summary</label>
-          <textarea value={f.aeoAnswer} onChange={(e) => set("aeoAnswer", e.target.value)} />
-          <small>{aeoSentences} sentence(s). Ideal: 2–3 sentences, seedha jawaab.</small>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Open Graph (Social Media)</legend>
-        <div className="field"><label>OG Title</label><input value={f.ogTitle} onChange={(e) => set("ogTitle", e.target.value)} /></div>
-        <div className="field"><label>OG Description</label><textarea value={f.ogDescription} onChange={(e) => set("ogDescription", e.target.value)} /></div>
-        <div className="field">
-          <label>OG Image URL (1200×630px recommended)</label>
-          <input value={f.ogImage} onChange={(e) => set("ogImage", e.target.value)} placeholder="/og/annadan.jpg" />
-        </div>
+      <div hidden={tab !== "Open Graph"}>
+        {field("OG Title", "ogTitle")}
+        {field("OG Description", "ogDescription", true)}
+        <ImageDrop label="OG Image" value={f.ogImage} onChange={(v) => set("ogImage", v)} onError={setStatus} />
         <div className="wa-preview">
-          <small style={{ color: "#25D366" }}>WhatsApp / Facebook Preview</small>
-          <div style={{ fontWeight: 600, marginTop: 4 }}>{f.ogTitle || f.title || "Your post title"}</div>
-          <div style={{ fontSize: 13, opacity: 0.8 }}>{f.ogDescription || "Your description..."}</div>
+          {(f.ogImage || f.cover) && <img src={f.ogImage || f.cover} alt="" style={{ width: "100%" }} />}
+          <small>{host}</small><div><strong>{f.ogTitle || f.title || "Your Post Title"}</strong></div><div>{f.ogDescription || f.excerpt || "Your post description..."}</div>
         </div>
-      </fieldset>
+      </div>
 
-      <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-        <button type="button" className="btn btn-gold" onClick={onSave}>Save & Publish</button>
-        <span style={{ fontSize: 14 }}>{status}</span>
+      <div className="row-actions" style={{ marginTop: 24 }}>
+        <button type="button" className="btn btn-gold" onClick={() => save(false)}>Publish</button>
+        <button type="button" className="btn" onClick={() => save(true)}>Save draft</button>
+        <span role="status">{status}</span>
       </div>
     </div>
   );

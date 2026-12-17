@@ -1,13 +1,14 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { bg } from "@/lib/bg";
 
 const sevas = [
-  { title: "Annadan Seva", text: "Nitya garam bhojan vitran.", gradient: "linear-gradient(135deg,#E87516,#581D17)" },
-  { title: "Educational Support", text: "Garib bachchon ke liye shiksha.", gradient: "linear-gradient(135deg,#D4AF37,#A77B28)" },
-  { title: "Medical Assistance", text: "Muft health camps aur davaiyan.", gradient: "linear-gradient(135deg,#B94C13,#211713)" },
-  { title: "Community Welfare", text: "Vastra, kambal aur rahat samagri.", gradient: "linear-gradient(135deg,#581D17,#D4AF37)" },
-  { title: "Spiritual Activities", text: "Kirtan, katha aur satsang.", gradient: "linear-gradient(135deg,#A77B28,#E87516)" },
+  { title: "Annadan Seva", image: "/images/seva-annadan.jpg", text: "Nitya garam bhojan vitran.", gradient: "linear-gradient(135deg,#E87516,#581D17)" },
+  { title: "Educational Support", image: "/images/seva-education.jpg", text: "Garib bachchon ke liye shiksha.", gradient: "linear-gradient(135deg,#D4AF37,#A77B28)" },
+  { title: "Medical Assistance", image: "/images/seva-medical.jpg", text: "Muft health camps aur davaiyan.", gradient: "linear-gradient(135deg,#B94C13,#211713)" },
+  { title: "Community Welfare", image: "/images/seva-welfare.jpg", text: "Vastra, kambal aur rahat samagri.", gradient: "linear-gradient(135deg,#581D17,#D4AF37)" },
+  { title: "Spiritual Activities", image: "/images/seva-spiritual.jpg", text: "Kirtan, katha aur satsang.", gradient: "linear-gradient(135deg,#A77B28,#E87516)" },
 ];
 
 export default function Seva() {
@@ -48,7 +49,7 @@ export default function Seva() {
       <div ref={track} className="seva-track">
         {sevas.map((s) => (
           <article key={s.title} className="seva-card">
-            <div className="bg" style={{ background: s.gradient }} />
+            <div className="bg" style={{ background: bg(s.image, s.gradient, "center 20%") }} />
             <div className="label">
               <h3 className="gold-text">{s.title}</h3>
               <p>{s.text}</p>
