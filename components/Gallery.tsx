@@ -29,7 +29,7 @@ export default function Gallery() {
   return (
     <section className="section" id="gallery" ref={root}>
       <span className="eyebrow">Gallery</span>
-      <h2 className="section-title gold-text">Jhalak Seva Ki</h2>
+      <h2 className="section-title gold-text"></h2>
       <div className="gallery">
         {GALLERY.map((g, i) => (
           <figure key={i} className={`g-item ${g.size}`} onClick={() => setOpen(i)}>

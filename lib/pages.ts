@@ -235,16 +235,16 @@ export const PAGES: Record<string, Info> = {
   },
 
   "/seva/education": {
-    title: "Education Seva in Faridabad – Supporting Children's Education",
+    title: "Vidya Daan Seva in Faridabad – Supporting Children's Education",
     keywords: [
       "education donation in Faridabad",
       "NGO for children in Faridabad",
       "children education charity Faridabad"
     ],
     desc: "Support education initiatives in Faridabad by helping underprivileged children access learning resources, educational guidance, and value-based learning.",
-    h1: "Education Seva – Empowering Children Through Education",
+    h1: "Vidya Daan Seva – Empowering Children Through Education",
     answer:
-      "The objective of Shri Bankey Bihari Trust's Education Seva is to support underprivileged children through educational assistance, learning opportunities, and value-based education. We believe that education can create opportunities for a better future.",
+      "The objective of Shri Bankey Bihari Trust's Vidya Daan Seva is to support underprivileged children through educational assistance, learning opportunities, and value-based education. We believe that education can create opportunities for a better future.",
     sections: [
       [
         "How You Can Help",
@@ -253,23 +253,23 @@ export const PAGES: Record<string, Info> = {
     ],
     faqs: [
       [
-        "How can I support Education Seva?",
+        "How can I support Vidya Daan Seva?",
         "You can contribute through UPI or bank transfers, donate educational materials, or volunteer your time to help children with their studies."
       ]
     ]
   },
 
   "/seva/medical": {
-    title: "Medical Seva in Faridabad – Healthcare & Medical Assistance",
+    title: "Arogya Seva in Faridabad – Healthcare & Medical Assistance",
     keywords: [
       "medical camps in Faridabad",
       "medical donation in Faridabad",
       "healthcare assistance NGO Faridabad"
     ],
-    desc: "Support Medical Seva in Faridabad through healthcare assistance, medical camps, and support for essential medicines for individuals in need.",
-    h1: "Medical Seva – Caring for Health and Humanity",
+    desc: "Support Arogya Seva in Faridabad through healthcare assistance, medical camps, and support for essential medicines for individuals in need.",
+    h1: "Arogya Seva – Caring for Health and Humanity",
     answer:
-      "The objective of Shri Bankey Bihari Trust's Medical Seva is to support individuals in need through healthcare assistance, medical camps, and help with essential medicines. Our aim is to make basic healthcare support more accessible to underserved communities.",
+      "The objective of Shri Bankey Bihari Trust's Arogya Seva is to support individuals in need through healthcare assistance, medical camps, and help with essential medicines. Our aim is to make basic healthcare support more accessible to underserved communities.",
     sections: [
       [
         "How You Can Help",
@@ -278,7 +278,7 @@ export const PAGES: Record<string, Info> = {
     ],
     faqs: [
       [
-        "How can I contribute to Medical Seva?",
+        "How can I contribute to Arogya Seva?",
         "You can support medical initiatives through UPI or bank transfers, contribute essential medical supplies where appropriate, or volunteer your professional services."
       ]
     ]

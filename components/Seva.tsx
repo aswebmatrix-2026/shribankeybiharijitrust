@@ -3,13 +3,15 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { bg } from "@/lib/bg";
 
-const sevas = [
-  { title: "Annadan Seva", image: "/images/seva-annadan.jpg", text: "Nitya garam bhojan vitran.", gradient: "linear-gradient(135deg,#E87516,#581D17)" },
-  { title: "Educational Support", image: "/images/seva-education.jpg", text: "Garib bachchon ke liye shiksha.", gradient: "linear-gradient(135deg,#D4AF37,#A77B28)" },
-  { title: "Medical Assistance", image: "/images/seva-medical.jpg", text: "Muft health camps aur davaiyan.", gradient: "linear-gradient(135deg,#B94C13,#211713)" },
-  { title: "Community Welfare", image: "/images/seva-welfare.jpg", text: "Vastra, kambal aur rahat samagri.", gradient: "linear-gradient(135deg,#581D17,#D4AF37)" },
-  { title: "Spiritual Activities", image: "/images/seva-spiritual.jpg", text: "Kirtan, katha aur satsang.", gradient: "linear-gradient(135deg,#A77B28,#E87516)" },
+const places = [
+  { title: "Prem Mandir, Vrindavan", image: "/images/prem-mandir.jpg", text: "Safed sangemarmar mein Radha Krishna aur Sita Ram ka bhavya dham." },
+  { title: "Krishna Balaram Mandir (ISKCON), Vrindavan", image: "/images/m_Vrindavan_2_l_400_600.avif", text: "Kirtan aur bhakti se goonjta aangan." },
+  { title: "Yamuna Nauka Vihar", image: "/images/yamuna-boats.jpg", text: "Naav mein baithkar pavitra nadi ke darshan." },
+  { title: "Shri Krishna Janmabhoomi, Mathura", image: "/images/rath-dwar.jpg", text: "Bhagwan Shri Krishna ki janmasthali." },
+  { title: "Shri Dwarkadhish Mandir aur Vishram Ghat, Mathura", image: "/images/if-you-love-to-be-with.jpg", text: "Darshan ke saath Yamuna ji ki aarti." },
+  { title: "Shri Bankey Bihari Mandir, Vrindavan", image: "/images/Ornate Vrindavan Temple and Krishna Idol.png", text: "Thakur ji ke manmohak darshan." },
 ];
+const gradient = "linear-gradient(135deg,#E87516,#581D17)";
 
 export default function Seva() {
   const wrap = useRef<HTMLElement>(null);
@@ -41,15 +43,15 @@ export default function Seva() {
   }, []);
 
   return (
-    <section ref={wrap} className="seva-wrap" id="seva">
+    <section ref={wrap} className="seva-wrap yatra" id="yatra">
       <div className="seva-head">
-        <span className="eyebrow">Our Seva</span>
-        <h2 className="section-title gold-text" style={{ marginBottom: 0 }}>Seva Ke Panch Rang</h2>
+        <span className="eyebrow">Mathura-Vrindavan ke Mandir aur Yamuna ji</span>
+        <h2 className="section-title gold-text" style={{ marginBottom: 0 }}>Tirth Yatra</h2>
       </div>
       <div ref={track} className="seva-track">
-        {sevas.map((s) => (
+        {places.map((s) => (
           <article key={s.title} className="seva-card">
-            <div className="bg" style={{ background: bg(s.image, s.gradient, "center 20%") }} />
+            <div className="bg" style={{ background: s.image ? bg(s.image, gradient, "center") : gradient }} />
             <div className="label">
               <h3 className="gold-text">{s.title}</h3>
               <p>{s.text}</p>
